@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OI负责人模拟器 V1.0</title>
+<style>
+:root{--bg:#101725;--p:#1a263a;--p2:#22334d;--line:#354965;--txt:#edf3ff;--muted:#a8b6cb;--blue:#76aaff;--green:#61d6a2;--yellow:#f3c66d;--red:#ff818b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#203453 0,#101725 48%);color:var(--txt);font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+button,input,select{font:inherit}button{background:#2a3d5a;border:1px solid var(--line);color:var(--txt);padding:8px 11px;border-radius:9px;cursor:pointer}button:hover{background:#385477;border-color:var(--blue)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#3478d4;border-color:#5796ed}.danger{background:#542f3b}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}
+header{position:sticky;top:0;z-index:5;background:#121d2deF;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:18px;font-weight:850}.muted{color:var(--muted)}.small{font-size:12px}.pill{display:inline-block;background:#22334c;border:1px solid var(--line);padding:5px 9px;border-radius:30px;font-size:12px;margin:2px}
+.layout{max-width:1450px;margin:auto;padding:16px;display:grid;grid-template-columns:205px minmax(0,1fr);gap:14px}.side,.card{background:linear-gradient(180deg,#1b2940,#172236);border:1px solid var(--line);border-radius:13px}.side{padding:10px;height:max-content;position:sticky;top:88px}.nav{display:grid;gap:5px}.nav button{text-align:left;background:transparent;border-color:transparent}.nav button.active{background:#2b456b;border-color:#4b6c99}.main{min-width:0}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:3px 0 13px}.head h1{font-size:22px;margin:0}.actions,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:13px;min-width:0}.section{margin-top:12px}.card h3{font-size:15px;margin:0 0 10px}.metric{font-size:24px;font-weight:800;margin:3px 0}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #30415a;vertical-align:middle}th{background:#22324a;color:#c3d0e3;font-size:12px}tr:last-child td{border:0}.tag{display:inline-block;border-radius:20px;padding:2px 7px;background:#2b405e;color:#d6e5fb;font-size:11px}.tag.g{background:#194137;color:#8ae3bf}.tag.y{background:#4b3d25;color:#f4d48e}.tag.r{background:#4b2c36;color:#ffb2b8}.bar{height:6px;background:#30415b;border-radius:9px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#5997ed,#5ed5a4)}.person{display:flex;gap:9px;align-items:center}.avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#345078;font-weight:800;flex:none}.form{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.form label{font-size:12px;color:var(--muted)}input,select{background:#111d2e;border:1px solid var(--line);color:var(--txt);padding:7px 8px;border-radius:8px;max-width:100%}input[type=number]{width:110px}.notice{padding:10px;border:1px solid #405a7b;background:#233751;border-radius:9px}.log{display:grid;gap:7px;max-height:440px;overflow:auto}.logitem{padding:8px 10px;background:#223149;border-left:3px solid #6d9bda;border-radius:7px}.logitem.goodline{border-color:var(--green)}.logitem.warnline{border-color:var(--yellow)}.logitem.badline{border-color:var(--red)}.empty{text-align:center;padding:22px;color:var(--muted)}.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+.guide-mask{position:fixed;inset:0;background:#050b14dd;z-index:99;display:flex;align-items:center;justify-content:center;padding:16px}.guide-box{width:min(900px,100%);max-height:88vh;overflow:auto;background:#18263b;border:1px solid #506887;border-radius:16px;padding:20px;box-shadow:0 20px 70px #0009}.guide-box h2{margin:0 0 8px}.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.guide-step{background:#22334d;border:1px solid #3c5473;border-radius:10px;padding:12px}.guide-step b{display:block;margin-bottom:4px;color:#dceaff}.guide-box .muted{color:var(--muted)}@media(max-width:600px){.guide-grid{grid-template-columns:1fr}.guide-box{padding:14px}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static}.nav{grid-template-columns:repeat(3,1fr)}.nav button{text-align:center;padding:8px 4px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.layout{padding:9px}.grid2{grid-template-columns:1fr}.grid{gap:7px}.card{padding:10px}.nav{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body>
+<header><div><div class="brand">⌘ OI负责人模拟器 V1.0.1</div><div class="muted small">单机构经营 · 现实 OI 环境 · 三年经营挑战 · 教练与学生自主行动</div></div><div id="top"></div></header>
+<div class="layout"><aside class="side"><div class="muted small" style="padding:6px 9px">管理中心</div><nav class="nav" id="nav">
+<button data-p="overview">▦ 机构总览</button><button data-p="coaches">♟ 教练管理</button><button data-p="students">♙ 学生概况</button><button data-p="teaching">▤ 教学监督</button><button data-p="finance">￥ 财务中心</button><button data-p="facility">⌂ 设施管理</button><button data-p="competition">🏆 竞赛中心</button><button data-p="recruit">＋ 招生招聘</button><button data-p="relations">⇄ 外部关系</button><button data-p="reports">☷ 经营日志</button>
+</nav><div class="notice small section">你负责机构经营与人事。教练自主制定教学计划，学生自主学习和成长。所有 NPC 都会随时间行动。V1.0.1 数值显示修正：学生属性以整数显示，内部仍保留小数精度。每 4 周为 1 个月、每年 48 周，完整经营周期严格为 36 个月。</div><div class="section"><button style="width:100%" onclick="openGuide()">📖 新手指南</button><button style="width:100%;margin-top:6px" onclick="saveGame()">保存进度</button><button style="width:100%;margin-top:6px" onclick="loadGame()">读取进度</button><button class="danger" style="width:100%;margin-top:6px" onclick="newGame()">重新开始</button></div></aside>
+<main class="main" id="main"></main></div><div class="footer">OI负责人模拟器 V1.0 正式版（数值显示修正版） · 36个月经营周期 · 行业自主模拟 · 单文件 HTML</div>
+<script>
+const $=s=>document.querySelector(s), R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a, pick=a=>a[Math.floor(Math.random()*a.length)], clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)), score=n=>Number.isFinite(Number(n))?String(Math.round(Number(n))):'—', money=n=>'¥'+Math.round(n).toLocaleString('zh-CN');
+// 近四年 NOIP 各省一等奖线省内排序（仅比较同一年内的名次，不直接比较不同年份原始分数）。
+// 数据来自 NOI 官网 2023—2026 年获奖分数线公告；香港、澳门不纳入大陆 31 省级行政区开局选择。
+const noipRanks={
+2023:'重庆 湖南 浙江 四川 北京 广东 福建 湖北 上海 江苏 江西 河北 山东 辽宁 吉林 安徽 广西 河南 陕西 天津 黑龙江 山西 新疆 海南 贵州 甘肃 内蒙古 云南 宁夏 青海'.split(' '),
+2024:'重庆 北京 湖南 广东 四川 浙江 上海 福建 湖北 江苏 江西 河北 陕西 山东 河南 安徽 黑龙江 广西 辽宁 吉林 天津 山西 贵州 新疆 海南 内蒙古 云南 宁夏 甘肃 青海'.split(' '),
+2025:'重庆 湖南 上海 北京 浙江 广东 福建 四川 湖北 山东 江西 河北 吉林 安徽 陕西 江苏 河南 广西 辽宁 天津 黑龙江 山西 海南 新疆 内蒙古 云南 甘肃 贵州 宁夏 青海'.split(' '),
+2026:'重庆 北京 浙江 广东 湖南 四川 上海 福建 山东 湖北 吉林 江苏 河南 陕西 江西 安徽 辽宁 天津 河北 黑龙江 山西 广西 海南 云南 甘肃 新疆 宁夏 贵州 内蒙古 青海'.split(' ')
+};
+const noip2026First={重庆:43,北京:109,浙江:156,广东:224,湖南:73,四川:100,上海:82,福建:94,山东:140,湖北:47,吉林:13,江苏:112,河南:47,陕西:37,江西:33,安徽:54,辽宁:26,天津:30,河北:44,黑龙江:19,山西:22,广西:23,海南:11,云南:17,甘肃:4,新疆:12,宁夏:2,贵州:9,内蒙古:7,青海:0};
+function provinceEvidence(p){
+ const ranks=Object.values(noipRanks).map(list=>list.indexOf(p.name)+1).filter(x=>x>0);
+ const avgRank=ranks.length?ranks.reduce((a,b)=>a+b,0)/ranks.length:null;
+ const oi=avgRank===null?35:clamp(Math.round(100-(avgRank-1)*2.25),30,100);
+ const count=noip2026First[p.name]??0;
+ const scale=clamp(Math.round(28+Math.sqrt(count)*5.0),28,100);
+ const oldCoach=p.coach,oldActivity=p.activity;
+ p.noipAvgRank=avgRank===null?null:Number(avgRank.toFixed(1));let latestRank=noipRanks[2026].indexOf(p.name);p.noipRecentRank=latestRank<0?null:latestRank+1;
+ p.noip2026First=count;p.noipYears='2023—2026';p.oiStrength=oi;p.scaleIndex=scale;
+ p.strength=oi;
+ p.coach=clamp(Math.round(oldCoach*.58+oi*.42),35,100);
+ p.activity=clamp(Math.round(oldActivity*.72+scale*.28),25,100);
+ p.intensity=clamp(Math.round(oi*.52+p.activity*.28+scale*.20),20,100);
+ if(p.name==='重庆')p.desc='近四年 NOIP 一等奖线省内排名持续处于全国最前列，2023、2024、2025、2026 均位居第一。竞赛门槛极高，但市场规模和综合资源不等同于北京、浙江。';
+ else if(p.name==='浙江')p.desc='近年竞赛实力稳定处于全国第一梯队，NOIP 获奖人数规模大，生源与竞赛生态活跃，头部机构竞争激烈。';
+ else if(p.name==='北京')p.desc='近年竞赛实力处于全国第一梯队，师资、高校和教育资源高度集中，市场成熟、竞争强。';
+ else if(p.name==='湖南')p.desc='近年竞赛成绩长期位居全国前列，顶尖选手竞争激烈，优秀师资和生源相对集中。';
+ else if(p.name==='广东')p.desc='竞赛实力强、NOIP 获奖规模大，城市间资源差异明显，市场容量和机构竞争都很突出。';
+ else if(p.name==='四川')p.desc='近年竞赛实力处于全国前列，区域中心城市有较强竞赛生态，省内资源分布存在差异。';
+ else if(p.name==='西藏')p.desc='近四年 NOIP 省级一等奖线公开表中未列入可比较数据；本局以独立的低规模生态参数模拟，不将缺失数据当作真实竞赛排名。';
+}
+const provinces=[
+ {name:'北京',resources:98,coach:96,activity:96,strength:98,intensity:98,desc:'顶尖高校与竞赛资源高度集中，名师和高水平学生密集，竞争极其激烈。'},
+ {name:'上海',resources:96,coach:92,activity:91,strength:94,intensity:94,desc:'教育资源充足，培训市场成熟，强校与优秀教练较多。'},
+ {name:'浙江',resources:88,coach:91,activity:93,strength:95,intensity:96,desc:'信息学氛围浓厚，强校多，学生基础与竞赛竞争都很强。'},
+ {name:'江苏',resources:87,coach:90,activity:91,strength:94,intensity:94,desc:'教育基础扎实，竞赛生态成熟，强校之间竞争明显。'},
+ {name:'广东',resources:94,coach:86,activity:90,strength:87,intensity:88,desc:'经济与生源规模大，城市间资源差异明显，市场机会多。'},
+ {name:'山东',resources:76,coach:83,activity:86,strength:86,intensity:84,desc:'生源基础较大，竞赛参与度较高，优质教练有一定竞争。'},
+ {name:'四川',resources:72,coach:84,activity:82,strength:87,intensity:82,desc:'西部信息学重镇，强校有竞争力，省内资源分布不均。'},
+ {name:'湖南',resources:68,coach:82,activity:80,strength:85,intensity:81,desc:'竞赛传统较好，优秀学生集中在部分城市和学校。'},
+ {name:'湖北',resources:73,coach:84,activity:82,strength:88,intensity:84,desc:'高校资源较好，强校和高水平教练有一定集聚。'},
+ {name:'福建',resources:72,coach:79,activity:75,strength:78,intensity:74,desc:'沿海城市资源较好，整体市场规模中等，地区差异存在。'},
+ {name:'安徽',resources:65,coach:77,activity:75,strength:79,intensity:73,desc:'有稳定的竞赛基础，头部学校与普通地区差距较明显。'},
+ {name:'重庆',resources:70,coach:80,activity:76,strength:81,intensity:77,desc:'核心城市资源集中，市场规模适中，强校具备竞争力。'},
+ {name:'陕西',resources:68,coach:82,activity:77,strength:83,intensity:78,desc:'高校与科研资源较好，省会周边竞赛生态较活跃。'},
+ {name:'河南',resources:66,coach:75,activity:83,strength:76,intensity:75,desc:'生源规模大，培训需求旺盛，但优质师资相对紧张。'},
+ {name:'河北',resources:62,coach:73,activity:72,strength:73,intensity:69,desc:'生源基础较大，优质资源集中在少数城市，市场有成长空间。'},
+ {name:'辽宁',resources:63,coach:78,activity:70,strength:77,intensity:70,desc:'传统教育基础较好，整体规模中等，优秀教练分布不均。'},
+ {name:'吉林',resources:58,coach:76,activity:66,strength:74,intensity:66,desc:'有一定竞赛基础，市场体量较小，适合稳步经营。'},
+ {name:'黑龙江',resources:55,coach:73,activity:63,strength:70,intensity:62,desc:'市场规模偏小，运营成本相对适中，头部资源有限。'},
+ {name:'江西',resources:57,coach:70,activity:66,strength:68,intensity:63,desc:'竞赛生态仍有发展空间，师资与生源主要集中在城市。'},
+ {name:'云南',resources:53,coach:67,activity:58,strength:61,intensity:54,desc:'整体市场较小，优秀教练稀缺，竞争压力相对较低。'},
+ {name:'贵州',resources:49,coach:65,activity:55,strength:58,intensity:50,desc:'培训资源有限，但竞争较缓和，适合从基础培养做起。'},
+ {name:'广西',resources:54,coach:66,activity:59,strength:61,intensity:54,desc:'市场处于发展阶段，生源与师资集中度较高。'},
+ {name:'海南',resources:60,coach:65,activity:48,strength:54,intensity:45,desc:'市场体量较小，竞争较低，但优秀教练招聘难度较高。'},
+ {name:'山西',resources:56,coach:69,activity:61,strength:65,intensity:58,desc:'有一定竞赛基础，市场规模中等偏小，发展空间尚可。'},
+ {name:'内蒙古',resources:58,coach:65,activity:52,strength:57,intensity:48,desc:'地域广、市场分散，师资招聘和生源组织需要更多投入。'},
+ {name:'甘肃',resources:46,coach:62,activity:50,strength:55,intensity:45,desc:'资源相对有限，竞争较弱，机构需要承担更多基础培养工作。'},
+ {name:'青海',resources:42,coach:58,activity:38,strength:45,intensity:34,desc:'市场规模较小，教练资源稀缺，竞争压力低但招生不易。'},
+ {name:'宁夏',resources:48,coach:61,activity:43,strength:49,intensity:39,desc:'市场较小，师资选择有限，适合小规模、低成本起步。'},
+ {name:'新疆',resources:57,coach:63,activity:48,strength:53,intensity:43,desc:'地域跨度大，生源分散，建立稳定教学团队需要时间。'},
+ {name:'天津',resources:84,coach:85,activity:78,strength:85,intensity:83,desc:'教育资源与城市市场较好，临近强省市，竞争压力较大。'},
+ {name:'西藏',resources:40,coach:55,activity:30,strength:39,intensity:25,desc:'市场与师资资源有限，竞争较低，但招生和招聘挑战最大。'}
+];
+provinces.forEach(provinceEvidence);
+const skillNames=['基础语法','数据结构','搜索','动态规划','图论','数学','字符串','高级数据结构'];
+const surnames=['林','许','沈','蒋','唐','何','高','马','罗','梁','宋','韩','邓','彭','周','吴','郑','黄'];
+const given=['宇','子涵','明','嘉睿','浩然','思远','一鸣','可欣','文博','佳宁','泽宇','天乐','若曦','俊杰','星辰','雨桐','博文','小满'];
+let S;
+function fresh(provinceName){
+ const province=provinces.find(x=>x.name===provinceName)||provinces.find(x=>x.name==='河南');
+ S={started:true,province,year:2027,week:1,month:1,cash:180000+(province.resources-60)*1300,reputation:12,tuition:1600,paused:false,page:'overview',id:1,students:[],alumni:[],coaches:[],fac:{rooms:1,pcs:20,server:1,library:0,office:0},income:0,expense:0,totalMonths:0,consecutiveLossMonths:0,peakStudents:15,gameOver:false,endReason:'',endType:'',logs:[],applicants:[],coachMarket:[],schools:[{name:'市第一中学',relation:35},{name:'市实验中学',relation:22},{name:'市第二中学',relation:18}],rivals:[{name:'启明星信息学中心',students:38,coaches:4,reputation:34,quality:65},{name:'青禾竞赛工作室',students:21,coaches:3,reputation:26,quality:58},{name:'远航信息学社',students:52,coaches:6,reputation:43,quality:72}],events:[],lastCompetition:'暂无比赛记录',lastMonth:'尚未结算',totalCompetitions:0};
+ S.coaches=[makeCoach('王老师',3),makeCoach('张老师',5)];S.coaches[0].style='基础派';S.coaches[1].style='竞赛派';
+ let initialStudents=Math.max(9,Math.min(22,Math.round(9+province.activity/8)));
+ for(let i=0;i<initialStudents;i++){let st=makeStudent(name(),i<Math.ceil(initialStudents*.53)?'基础':i<Math.ceil(initialStudents*.87)?'提高':'竞赛');st.coach=S.coaches[i<8?0:1].id;S.students.push(st)}
+ S.coaches.forEach(c=>c.count=S.students.filter(s=>s.coach===c.id).length);
+ S.rivals=[{name:'启明星信息学中心',students:Math.round(22+province.activity*.35),coaches:3,reputation:Math.round(province.strength*.48),quality:clamp(province.coach-8+(province.strength-70)*.25)},{name:'青禾竞赛工作室',students:Math.round(12+province.activity*.22),coaches:2,reputation:Math.round(province.strength*.36),quality:clamp(province.coach-14+(province.strength-70)*.25)},{name:'远航信息学社',students:Math.round(28+province.activity*.4),coaches:4,reputation:Math.round(province.strength*.55),quality:clamp(province.coach-3+(province.strength-70)*.25)}];
+ log(`你选择在${province.name}开办 OI 培训机构。近四年 NOIP 一等奖线平均省内排名第 ${province.noipAvgRank}，OI 竞赛实力 ${province.oiStrength}，2026 年 NOIP 一等奖 ${province.noip2026First} 人。资源 ${province.resources}，教练质量 ${province.coach}，生源生态 ${province.activity}，竞争强度 ${province.intensity}。`,'goodline');
+ log('你接手了一家位于'+province.name+'的小型 OI 培训机构。请从人员、资金和教学条件入手，逐步建立稳定的团队。','goodline');
+ log('王老师负责基础班，张老师负责提高与竞赛班。两位教练会自主安排教学。');
+ refresh();
+}
+function name(){return pick(surnames)+pick(given)}
+function makeCoach(n,exp=R(1,6)){let q=S.province?S.province.coach:75;return{id:S.id++,name:n||pick(['赵老师','陈老师','刘老师','周老师','孙老师','吴老师','郑老师','黄老师']),age:R(25,44),exp,algo:clamp(R(55,95)+(q-70)*.32),teach:clamp(R(48,90)+(q-70)*.32),contest:clamp(R(45,92)+(q-70)*.36),manage:clamp(R(40,86)+(q-70)*.22),comm:clamp(R(45,90)+(q-70)*.18),research:clamp(R(35,92)+(q-70)*.28),eff:R(58,95),responsibility:R(55,96),stability:R(52,95),stress:R(8,30),sat:R(65,92),salary:exp>=5?R(10500,15500):R(6500,10500),style:pick(['基础派','竞赛派','研究派','均衡派']),personality:pick(['严谨','温和','好胜','创新','务实','认真']),goal:pick(['提高教学水平','争取晋升','提高薪资','培养优秀选手']),tenure:0,count:0,task:'日常授课与训练',growth:0,lastReview:'尚未考核'}}
+function makeStudent(n,level='基础'){let b=level==='竞赛'?R(55,75):level==='提高'?R(30,55):R(8,30);if(S.province)b=clamp(b+(S.province.strength-65)*.10,0,100);return{id:S.id++,name:n||name(),age:R(11,16),level,coach:null,base:b,skills:skillNames.map(()=>clamp(b+R(-15,15))),thinking:R(35,75),coding:R(35,75),debug:R(30,70),potential:R(55,95),interest:R(65,95),stress:R(5,25),attendance:R(80,98),satisfaction:R(68,92),familyBudget:R(1100,3200),schoolPressure:R(20,55),unassignedWeeks:0,months:0,masteredWeeks:0,contests:0,bestScore:0,score:0}}
+function log(msg,type=''){S.logs.unshift({date:dateStr(),msg,type});if(S.logs.length>140)S.logs.pop()}
+function dateStr(){return `${S.year}年${String(S.month).padStart(2,'0')}月·第${S.week}周`}
+function avg(a,k){return a.length?a.reduce((x,v)=>x+v[k],0)/a.length:0}
+function cap(){return S.fac.rooms*24}
+function expenses(){let regionalCost=0.85+(S.province?S.province.resources:60)/300;return S.coaches.reduce((a,c)=>a+c.salary,0)+S.fac.rooms*2200*regionalCost+S.fac.pcs*35+S.fac.server*500+S.fac.library*180+S.fac.office*250+2500}
+function income(){return S.students.filter(s=>S.coaches.some(c=>c.id===s.coach)).length*S.tuition}
+function provinceSelection(){return `<div class="card" style="padding:24px;max-width:1100px;margin:28px auto"><div class="muted small">新游戏 · 2027年</div><h1 style="font-size:30px;margin:4px 0 8px">选择你的创业省份</h1><p class="muted">中国大陆 31 个省级行政区。OI 竞赛实力主要依据 2023—2026 年 NOIP 各省一等奖线的年度省内排名综合计算；不同年份原始分数不直接横向比较。</p><div class="notice section"><b>第一次游玩？</b> 先了解每周如何经营、学生和教练如何自主行动，以及破产和三年结算规则。<button style="margin-left:8px" onclick="openGuide()">打开新手指南</button></div><div class="form section"><label>选择省份</label><select id="provinceSelect" style="min-width:220px" onchange="showProvincePreview()">${provinces.map(x=>`<option value="${x.name}" ${x.name==='河南'?'selected':''}>${x.name}</option>`).join('')}</select><button class="primary" onclick="startProvince()">在该省开办机构</button></div><div id="provincePreview" class="section"></div><div class="notice section small">注意：竞赛实力、生源规模、经济资源、教练储备和竞争强度分别计算。强竞赛省不一定拥有最大市场；资源丰富也不代表竞赛门槛最高。</div><div class="small muted section">数据来源：<a href="https://www.noi.cn/xw/2023-12-11/810300.shtml" target="_blank">NOIP 2023</a> · <a href="https://www.noi.cn/xw/2024-12-17/836102.shtml" target="_blank">NOIP 2024</a> · <a href="https://www.noi.cn/xw/2025-12-13/854070.shtml" target="_blank">NOIP 2025</a> · <a href="https://noi.ccf.org.cn/xw/2026-12-11/956929.shtml" target="_blank">NOIP 2026</a></div></div>`}
+function showProvincePreview(){let p=provinces.find(x=>x.name===$('#provinceSelect').value);let tier=p.oiStrength>=93?'全国顶尖':p.oiStrength>=85?'全国强省':p.oiStrength>=70?'中坚梯队':'成长型生态';$('#provincePreview').innerHTML=`<h2>${p.name} <span class="tag ${p.oiStrength>=93?'r':p.oiStrength>=85?'y':'g'}">${tier}</span></h2><p class="muted">${p.desc}</p><div class="grid">${[['OI竞赛实力',p.oiStrength],['教练人才储备',p.coach],['生源生态规模',p.activity],['经济与教育资源',p.resources],['本地竞争强度',p.intensity],['竞赛规模指数',p.scaleIndex]].map(x=>`<div class="card"><div class="muted small">${x[0]}</div><div class="metric">${x[1]}/100</div>${bar(x[1])}</div>`).join('')}</div><div class="grid2 section"><div class="card"><div class="muted small">近四年 NOIP 一等奖线平均省内排名</div><div class="metric">${p.noipAvgRank?'第 '+p.noipAvgRank+' 名':'暂无公开数据'}</div><div class="muted small">2026 年排名：${p.noipRecentRank?'第 '+p.noipRecentRank+' 名':'未列入'}</div></div><div class="card"><div class="muted small">NOIP 2026 一等奖获奖人数</div><div class="metric">${p.noip2026First} 人</div><div class="muted small">用于估计高水平竞赛生态规模，不等同于参赛总人数</div></div></div><p class="small muted">排名按年度内各省一等奖线排序，再对 2023—2026 四年排名取平均；该指标用于游戏建模，不是官方综合排名。资源、市场规模和师资储备另行建模。</p>`}
+
+function openGuide(){
+ const old=document.getElementById('guideModal');if(old)old.remove();
+ const modal=document.createElement('div');modal.id='guideModal';modal.className='guide-mask';
+ modal.innerHTML=`<div class="guide-box"><div class="row" style="justify-content:space-between"><div><div class="muted small">OI负责人模拟器 · 入门说明</div><h2>📖 新手指南</h2></div><button onclick="closeGuide()">关闭 ✕</button></div>
+ <p class="muted">你是培训机构负责人。你的工作是经营机构、管理教练和资源；教练负责教学，学生会自主学习、成长、毕业或离开。</p>
+ <div class="guide-grid">
+  <div class="guide-step"><b>1. 选择省份，理解当地生态</b>省份的 OI 实力、教练储备、生源规模、资源和竞争强度分别计算。竞赛强不代表资源一定多。选择后会获得对应的初始资金与经营环境。</div>
+  <div class="guide-step"><b>2. 每周推进时间</b>在页面顶部点击「推进 1 周」观察一周变化；「推进 1 个月」和「推进一季度」只是连续推进多周。推进前先检查资金、师资、学生和待处理事项。</div>
+  <div class="guide-step"><b>3. 管理教练，而不是替他们上课</b>在教练管理中招聘、加薪、培训、调整学生分配或解聘。教练会自主安排教学，也可能因待遇、压力和职业目标离职。尽量避免所有学生无人负责。</div>
+  <div class="guide-step"><b>4. 学生不是固定资产</b>在学生概况查看基础、兴趣、压力、学校压力和满意度。学生可能因升学、学校压力、兴趣下降、经济负担、学完课程或达到竞赛目标而离开；毕业生会留在教学监督的校友记录中。</div>
+  <div class="guide-step"><b>5. 关注现金流</b>财务中心查看收入和支出。收入主要来自有教练负责的在读学生学费及地区支持；支出包括工资、场地、设备和日常运营。别只看账户余额，也要看预计月度收支。</div>
+  <div class="guide-step"><b>6. 设施和招生要量力而行</b>设施管理可以改善教学条件和容量，但会增加维护成本。招生招聘可补充学生与教练；招生过快、师资不足或设施不够，可能损害教学质量。</div>
+  <div class="guide-step"><b>7. 比赛与机构声望</b>竞赛中心关注学生参赛和成绩。竞赛成绩会影响机构口碑，但培养优秀选手需要时间；不要只追逐短期比赛结果而忽视基础教学和学生状态。</div>
+  <div class="guide-step"><b>V1.0 正式版改进</b>修正经营日历：每 4 周为一个经营月，12 个月为一年，完整一局严格为 36 个月（144 周）。竞争机构会持续招生、流失学生、招聘教练、提升教学质量，并可能挖角；学生与教练的离开都会留下记录。</div><div class="guide-step"><b>8. 破产与结束游戏</b>现金跌至破产线，或连续三个月亏损，会触发破产结算。正常经营最长三年（36 个月），届时自动结算；也可以点击「提前退休并结算」主动结束本局。</div>
+ </div>
+ <div class="notice section"><b>推荐的新手开局顺序：</b>先看省份属性 → 检查两位初始教练和学生分配 → 查看财务预计月收支 → 适度招聘或改善设施 → 每次推进 1 周并查看经营日志。建议先保存存档，再尝试较大的经营决策。</div>
+ <div class="actions section" style="justify-content:flex-end"><button class="primary" onclick="closeGuide()">明白了，开始经营</button></div></div>`;
+ document.body.appendChild(modal);
+ modal.addEventListener('click',e=>{if(e.target===modal)closeGuide()});
+}
+function closeGuide(){const m=document.getElementById('guideModal');if(m)m.remove()}
+
+function startProvince(){let n=$('#provinceSelect').value;fresh(n)}
+function refresh(){ if(!S||!S.started){render();return} if(S.gameOver)S.page='settlement'; $('#top').innerHTML=`<span class="pill">📅 ${dateStr()}</span><span class="pill">💰 ${money(S.cash)}</span><span class="pill">学生 ${S.students.length}</span><span class="pill">教练 ${S.coaches.length}</span><span class="pill">声望 ${S.reputation}</span>`;document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('active',b.dataset.p===S.page));render()}
+function go(p){S.page=p;refresh()}
+function metric(t,v,sub=''){return `<div class="card"><div class="muted small">${t}</div><div class="metric">${v}</div><div class="muted small">${sub}</div></div>`}
+function section(t,b){return `<section class="card section"><h3>${t}</h3>${b}</section>`}
+function bar(v){return `<div class="bar"><i style="width:${clamp(v)}%"></i></div>`}
+function logs(n=8,filter=null){let a=filter?S.logs.filter(x=>filter(x)):S.logs;return `<div class="log">${a.slice(0,n).map(x=>`<div class="logitem ${x.type}"><span class="muted small">${x.date}</span><br>${x.msg}</div>`).join('')||'<div class="empty">暂无记录</div>'}</div>`}
+function render(){if(!S||!S.started){$('.side').style.display='none';$('#top').innerHTML='';$('#main').innerHTML=provinceSelection();showProvincePreview();return}$('.side').style.display='block';let p=S.gameOver?'settlement':S.page, title={overview:'机构总览',coaches:'教练管理',students:'学生概况',teaching:'教学监督',finance:'财务中心',facility:'设施管理',competition:'竞赛中心',recruit:'招生招聘',relations:'外部关系',reports:'经营日志'}[p];
+let h=`<div class="head"><div><h1>${title||'经营结算'}</h1><div class="muted small">${S.province.name} · ${dateStr()} · ${S.gameOver?'经营已结束':S.paused?'已暂停':'正常运营'}</div></div>${S.gameOver?'':`<div class="actions"><button onclick="togglePause()">${S.paused?'继续':'暂停'}</button><button onclick="advance(1)">推进 1 周</button><button class="primary" onclick="advance(4)">推进 1 个月 »</button><button onclick="advance(13)">推进一季度</button><button class="danger" onclick="retireNow()">提前退休并结算</button></div>`}</div>`;
+if(p==='settlement'){
+const bankrupt=S.endType==='bankrupt';const score=Math.max(0,Math.round(S.reputation*2+S.students.length*1.5+S.coaches.length*5+S.totalCompetitions*2+Math.max(-50,Math.min(100,S.cash/10000))));
+h+=`<div class="card section" style="text-align:center;padding:28px"><div class="metric ${bankrupt?'bad':'good'}" style="font-size:34px">${bankrupt?'机构破产':S.endType==='retired'?'提前退休结算':'经营周期结束'}</div><h2>${S.endReason}</h2><p class="muted">${bankrupt?'你的机构已经无法维持正常运营，本次经营正式结束。':S.endType==='retired'?'你选择提前退休，本次经营正式结束。':'你完成了三年的经营周期，迎来最终结算。'}</p></div>`;
+h+=`<div class="grid section">${metric('最终评分',score,'经营综合评价')}${metric('累计经营时间',S.totalMonths+'个月','约 '+(S.totalMonths/12).toFixed(1)+' 年')}${metric('最终现金',money(S.cash),'结算时余额')}${metric('最终声望',S.reputation+'/100','机构口碑')}</div>`;
+h+=section('最终经营成绩',`<div class="grid2"><div>最终在读学生：<b>${S.students.length}</b></div><div>累计毕业/离开：<b>${(S.alumni||[]).length}</b></div><div>历史最高学生人数：<b>${S.peakStudents||S.students.length}</b></div><div>最终教练人数：<b>${S.coaches.length}</b></div><div>累计比赛：<b>${S.totalCompetitions}</b></div><div>累计收入：<b>${money(S.income)}</b></div><div>累计支出：<b>${money(S.expense)}</b></div><div>经营结果：<b class="${bankrupt?'bad':'good'}">${bankrupt?'破产清算':S.endType==='retired'?'提前退休':'完成经营'}</b></div><div>综合评价：<b>${score>=300?'优秀':score>=200?'良好':score>=100?'一般':'经营困难'}</b></div></div>`);
+h+=section('结算说明',bankrupt?'破产后不再允许推进时间或继续经营。你可以查看本次经营记录，或重新开始一局。':S.endType==='retired'?'你选择提前退休，本局经营已结算。':'本局达到三年经营期限，系统自动完成最终结算。');
+h+=section('经营历程',logs(20));h+=`<div class="actions section"><button class="primary" onclick="newGame()">开始新一局</button><button onclick="saveGame()">保存结算记录</button></div>`;
+}else if(p==='overview'){
+h+=`<div class="grid">${metric('机构资金',money(S.cash),'可用现金')}${metric('在读学生',S.students.length,'招生容量 '+cap()+' 人')}${metric('在职教练',S.coaches.length,'教学团队')}${metric('机构声望',S.reputation+'/100','受教学成果、口碑影响')}</div>`;
+h+=section('所在省份：'+S.province.name,`<div class="grid"><div><b>OI竞赛实力 ${(S.province.oiStrength||S.province.strength)}/100</b>${bar(S.province.oiStrength||S.province.strength)}</div><div><b>教练人才储备 ${S.province.coach}/100</b>${bar(S.province.coach)}</div><div><b>生源生态规模 ${S.province.activity}/100</b>${bar(S.province.activity)}</div><div><b>经济与教育资源 ${S.province.resources}/100</b>${bar(S.province.resources)}</div><div><b>本地竞争强度 ${S.province.intensity}/100</b>${bar(S.province.intensity)}</div><div><b>近四年 NOIP 平均排名：${S.province.noipAvgRank?'第 '+S.province.noipAvgRank+' 名':'暂无公开数据'}</b><span class="muted small">2026 年排名：${S.province.noipRecentRank?'第 '+S.province.noipRecentRank+' 名':'未列入'}</span></div></div><p class="muted small">${S.province.desc} 2026 年 NOIP 一等奖 ${S.province.noip2026First} 人。竞赛实力与资源、生源规模分别计算。</p>`);
+h+=section('经营周期',`<div class="notice">本局最长经营三年（36 个月），每周推进一次；也可以提前退休结算。学生可能因完成课程、学校压力、升学安排或竞赛目标达成而毕业或离开。</div>`);
+h+=section('经营概况',`<div class="grid2"><div><span class="muted small">预计月收入</span><div class="metric good">${money(income())}</div></div><div><span class="muted small">预计月支出</span><div class="metric">${money(expenses()+income()*.04)}</div></div><div><span class="muted small">学生平均兴趣</span><div class="metric">${Math.round(avg(S.students,'interest'))||0}/100</div></div><div><span class="muted small">教练平均满意度</span><div class="metric">${Math.round(avg(S.coaches,'sat'))||0}/100</div></div></div>`);
+h+=section('当前待处理事项',`<div class="grid2"><div class="notice">教练团队：${S.coaches.filter(c=>c.stress>70).length} 位教练压力偏高</div><div class="notice">机房使用：${S.students.length}/${cap()} 个学生容量</div><div class="notice ${S.coaches.length?'':'bad'}">待分配学生：${S.students.filter(s=>!S.coaches.some(c=>c.id===s.coach)).length} 人</div><div class="notice">经营预测：${income()-expenses()>=0?'<span class="good">当前预计月度盈利</span>':'<span class="bad">当前预计月度亏损</span>'}</div><div class="notice">招聘市场：${S.coachMarket.length} 位候选教练可联系</div></div>`);
+h+=section('教练团队',`<div class="grid2">${S.coaches.map(c=>`<div class="notice"><b>${c.name}</b> · ${c.style}<div class="small muted">负责 ${S.students.filter(s=>s.coach===c.id).length} 名学生 · 教学 ${c.teach} · 压力 ${c.stress}</div></div>`).join('')||'<div class="empty">暂无教练</div>'}</div>`);
+h+=section('近期动态',logs(6));
+}else if(p==='coaches'){
+h+=`<div class="grid">${metric('在职教练',S.coaches.length,'自主安排教学')}${metric('月工资总额',money(S.coaches.reduce((a,c)=>a+c.salary,0)),'固定人力成本')}${metric('平均教学能力',Math.round(avg(S.coaches,'teach')),'/100')}${metric('平均工作压力',Math.round(avg(S.coaches,'stress')),'/100')}</div>`;
+h+=section('教练团队',`<div class="grid2">${S.coaches.map(c=>`<div class="card"><div class="person"><div class="avatar">${c.name[0]}</div><div style="flex:1"><b>${c.name}</b><div class="muted small">${c.age}岁 · ${c.exp}年经验 · ${c.style} · ${c.personality}</div></div><span class="tag ${c.sat<50?'r':'g'}">${c.sat<50?'不满':'在职'}</span></div><div class="grid2 section"><div class="small">算法 ${c.algo}${bar(c.algo)}</div><div class="small">教学 ${c.teach}${bar(c.teach)}</div><div class="small">竞赛指导 ${c.contest}${bar(c.contest)}</div><div class="small">管理 ${c.manage}${bar(c.manage)}</div><div class="small">沟通 ${c.comm}${bar(c.comm)}</div><div class="small">科研 ${c.research}${bar(c.research)}</div></div><div class="small muted section">负责学生 ${S.students.filter(s=>s.coach===c.id).length} 人 · 工作压力 ${c.stress} · 满意度 ${c.sat}</div><div class="small muted">职业目标：${c.goal} · 月薪 ${money(c.salary)} · 任职 ${c.tenure} 周</div><div class="form section"><button onclick="salary(${c.id})">加薪</button><button onclick="training(${c.id})">安排培训</button><button onclick="assign(${c.id})">调整学生分配</button><button class="danger" onclick="fire(${c.id})">解聘</button></div></div>`).join('')||'<div class="empty">目前没有教练</div>'}</div>`);
+h+=section('管理原则','教练是独立 NPC：会自主制定课程、安排训练、提出加薪、申请培训、产生人际关系，也可能因为压力、待遇或职业目标而离职。玩家不直接替教练上课。');
+}else if(p==='students'){
+h+=`<div class="grid">${metric('学生人数',S.students.length,'在读')}${metric('平均基础',Math.round(avg(S.students,'base')),'/100')}${metric('平均兴趣',Math.round(avg(S.students,'interest')),'/100')}${metric('平均压力',Math.round(avg(S.students,'stress')),'/100')}</div>`;
+h+=section('学生档案',`<div class="tablewrap"><table><thead><tr><th>学生</th><th>年龄</th><th>阶段</th><th>负责教练</th><th>基础</th><th>思维</th><th>代码</th><th>调试</th><th>兴趣</th><th>学习压力</th><th>学校压力</th><th>满意度</th></tr></thead><tbody>${S.students.map(s=>`<tr><td><b>${s.name}</b></td><td>${s.age}</td><td><span class="tag">${s.level}</span></td><td>${S.coaches.find(c=>c.id===s.coach)?.name||'待分配'}</td><td>${score(s.base)}</td><td>${score(s.thinking)}</td><td>${score(s.coding)}</td><td>${score(s.debug)}</td><td>${score(s.interest)}</td><td>${score(s.stress)}</td><td>${score(s.schoolPressure??40)}</td><td>${score(s.satisfaction??70)}</td></tr>`).join('')}</tbody></table></div>`);
+h+=section('学生成长机制','学生具有基础能力、算法知识、思维、代码实现、调试、潜力、兴趣、压力和出勤率。教练自主安排教学；知识点会成长，也会因长期缺少复习而遗忘。负责人通过师资、设施、制度和服务间接影响学生。');
+}else if(p==='teaching'){
+h+=section('毕业与离开记录',`<div class="notice">已毕业或离开的学生：${(S.alumni||[]).length} 人。包括完成课程毕业、进入更高阶段、学校压力退出、转去其他机构等。毕业生会保留在校友记录中，不再计入在读人数和学费。</div><div class="tablewrap section"><table><thead><tr><th>学生</th><th>离开时间</th><th>去向</th><th>原因</th></tr></thead><tbody>${(S.alumni||[]).slice(-12).reverse().map(a=>`<tr><td>${a.name}</td><td>${a.date}</td><td>${a.destination}</td><td>${a.reason}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">暂无毕业或离开记录</td></tr>'}</tbody></table></div>`);
+h+=section('教练自主教学报告',`<div class="notice">每周教练会分析学生掌握情况，自主选择讲授新知识、专项训练、复习巩固、模拟赛或个别辅导。教学效果取决于教练能力、学生基础、出勤、兴趣和压力。</div><div class="tablewrap section"><table><thead><tr><th>教练</th><th>风格</th><th>班级人数</th><th>本周安排</th><th>平均成长</th><th>工作压力</th><th>满意度</th></tr></thead><tbody>${S.coaches.map(c=>`<tr><td>${c.name}</td><td>${c.style}</td><td>${S.students.filter(s=>s.coach===c.id).length}</td><td>${c.task}</td><td>${(c.growth||0).toFixed(1)}</td><td>${c.stress}</td><td>${c.sat}</td></tr>`).join('')}</tbody></table></div>`);
+h+=section('教学质量考核','每季度综合考核学生进步、竞赛表现、满意度、班级稳定性和任务完成度。避免只看比赛名次，防止教练只挑选高天赋学生。');
+}else if(p==='finance'){
+h+=`<div class="grid">${metric('现金余额',money(S.cash),'当前可用资金')}${metric('预计月收入',money(income()),'学费')}${metric('预计月支出',money(expenses()+income()*.04),'工资、场地、设备、行政')}${metric('预计月结余',`<span class="${income()-expenses()>=0?'good':'bad'}">${money(income()-expenses())}</span>`,'未计入偶发费用')}</div>`;
+h+=section('经营参数',`<div class="form"><label>月学费/人</label><input id="tuition" type="number" min="0" step="100" value="${S.tuition}"><button onclick="setTuition()">调整收费</button><span class="muted small">涨价可能影响报名和续费，降价会压缩利润。</span></div>`);
+h+=section('财务构成',`<div class="tablewrap"><table><tbody><tr><th>收入项目</th><td>学生学费</td><td>${money(income())}/月</td></tr><tr><th>支出项目</th><td>教练工资</td><td>${money(S.coaches.reduce((a,c)=>a+c.salary,0))}/月</td></tr><tr><th></th><td>场地租金</td><td>${money(S.fac.rooms*2200)}/月</td></tr><tr><th></th><td>设备与服务器维护</td><td>${money(S.fac.pcs*35+S.fac.server*500+S.fac.library*180+S.fac.office*250)}/月</td></tr><tr><th></th><td>行政与水电</td><td>¥2,500/月</td></tr></tbody></table></div><p class="muted small">系统区分现金、经营收入和经营支出；只有当前有在职教练负责的学生才计入当月学费收入。学生会根据教学质量、学习兴趣、压力、出勤、学费负担和停课情况自主决定是否退学。</p>`);
+h+=section('历史财务事件',logs(15,x=>/结算|支付|资金|工资|学费/.test(x.msg)));
+}else if(p==='facility'){
+h+=`<div class="grid">${metric('机房',S.fac.rooms,'每间容量 24 人')}${metric('电脑',S.fac.pcs,'设备总数')}${metric('服务器等级',S.fac.server,'评测稳定性')}${metric('招生容量',cap(),'当前 '+S.students.length+' 人')}</div>`;
+h+=section('设施建设与维护',`<div class="grid2"><div class="card"><h3>扩建机房</h3><p class="muted small">增加 24 个招生容量，增加固定租金。</p><b>${money(30000)}</b><div class="section"><button onclick="buy('rooms')">建设机房</button></div></div><div class="card"><h3>采购电脑</h3><p class="muted small">增加 5 台电脑，改善设备条件。</p><b>${money(8000)}</b><div class="section"><button onclick="buy('pcs')">采购电脑</button></div></div><div class="card"><h3>升级评测服务器</h3><p class="muted small">减少评测故障，提高模拟赛稳定性。</p><b>${money(15000)}</b><div class="section"><button onclick="buy('server')">升级服务器</button></div></div><div class="card"><h3>建设资料室</h3><p class="muted small">改善课程资料与复习资源。</p><b>${money(10000)}</b><div class="section"><button onclick="buy('library')">建设资料室</button></div></div><div class="card"><h3>改善教练办公室</h3><p class="muted small">改善工作环境和教练满意度。</p><b>${money(12000)}</b><div class="section"><button onclick="buy('office')">改善办公室</button></div></div><div class="card"><h3>设备维护</h3><p class="muted small">检修老旧电脑和服务器。</p><b>${money(3000)}</b><div class="section"><button onclick="maintain()">进行维护</button></div></div></div>`);
+h+=section('当前设施状态',`机房 ${S.fac.rooms} 间 · 电脑 ${S.fac.pcs} 台 · 服务器等级 ${S.fac.server} · 资料室 ${S.fac.library?'已建设':'未建设'} · 教练办公室 ${S.fac.office?'已改善':'普通'}`);
+}else if(p==='competition'){
+h+=`<div class="grid">${metric('已举办模拟赛',S.totalCompetitions,'机构内部赛事')}${metric('机构声望',S.reputation+'/100','赛事成绩会影响口碑')}${metric('竞赛学生',S.students.filter(s=>s.level==='竞赛').length,'提高组及竞赛组')}${metric('上次比赛',S.lastCompetition,'最近赛事')}</div>`;
+h+=section('赛事日历与组织',`<div class="notice">模拟现实竞赛节奏：校内模拟赛、校际赛、CSP-J、CSP-S、NOIP、省级选拔、NOI、IOI。真实年份的报名资格和选拔规则会随政策变化；本原型使用抽象赛事模拟，不代表真实报名资格。</div><div class="grid2 section"><div class="card"><h3>组织校内模拟赛</h3><p class="muted small">检验学生阶段性学习成果，消耗少量组织经费。</p><button onclick="runContest('校内模拟赛',1200)">组织比赛</button></div><div class="card"><h3>组织校际交流赛</h3><p class="muted small">与其他机构交流，影响声望和关系。</p><button onclick="runContest('校际交流赛',3500)">组织比赛</button></div><div class="card"><h3>CSP-J 模拟选拔</h3><p class="muted small">面向基础与提高阶段学生。</p><button onclick="runContest('CSP-J 模拟选拔',1800)">组织模拟</button></div><div class="card"><h3>CSP-S / NOIP 模拟赛</h3><p class="muted small">面向提高与竞赛阶段学生。</p><button onclick="runContest('CSP-S / NOIP 模拟赛',2500)">组织模拟</button></div></div>`);
+h+=section('最近比赛报告',S.lastCompetition);
+}else if(p==='recruit'){
+h+=`<div class="grid">${metric('招生容量',cap(),'当前学生 '+S.students.length+' 人')}${metric('空余学位',Math.max(0,cap()-S.students.length),'机房容量')}${metric('候选教练',S.coachMarket.length,'可联系')}${metric('机构声望',S.reputation+'/100','影响招生和招聘')}</div>`;
+h+=section('招生管理',`<div class="form"><label>发布招生宣传</label><button onclick="advertise()">投入 ¥2,000 开展宣传</button><label>举办开放日</label><button onclick="openDay()">举办开放日 ¥1,000</button></div><p class="muted small">报名人数受声望、学费、教学口碑、空余容量和宣传投入影响。录取后学生会自动分配给负担较轻且适合其阶段的教练。</p><div class="section"><h3>报名咨询</h3>${S.applicants.map((a,i)=>`<div class="notice section"><b>${a.name}</b> · ${a.level} · 基础评估 ${a.base}<div class="small muted">兴趣 ${a.interest} · 家庭预算匹配 ${a.budget?'较好':'一般'}</div><div class="form section"><button onclick="admit(${i})">录取并缴费</button><button onclick="reject(${i})">暂不录取</button></div></div>`).join('')||'<div class="empty">暂无待处理报名。可开展宣传或推进时间等待咨询。</div>'}`);
+h+=section('教练招聘市场',`<div class="form"><button onclick="refreshMarket()">刷新招聘市场</button><span class="muted small">刷新费用 ¥500；候选人能力、薪资预期和风格各不相同。</span></div><div class="grid2 section">${S.coachMarket.map((c,i)=>`<div class="card"><b>${c.name}</b> · ${c.style}<div class="muted small">${c.age}岁 · ${c.exp}年经验 · ${c.personality}</div><div class="section small">算法 ${c.algo} · 教学 ${c.teach} · 竞赛指导 ${c.contest} · 管理 ${c.manage}</div><div class="section">期望月薪：<b>${money(c.salary)}</b></div><button class="section" onclick="hire(${i})">联系并聘用</button></div>`).join('')||'<div class="empty">暂无候选人，点击刷新招聘市场。</div>'}</div>`);
+}else if(p==='relations'){
+h+=section('本省 OI 生态：'+S.province.name,`<div class="grid">${metric('OI竞赛实力',(S.province.oiStrength||S.province.strength)+'/100','近四年 NOIP 年度排名均值')}${metric('教练人才储备',S.province.coach+'/100','影响招聘候选人')}${metric('生源生态规模',S.province.activity+'/100','影响招生与市场规模')}${metric('经济与教育资源',S.province.resources+'/100','影响运营成本与支持')}${metric('竞争强度',S.province.intensity+'/100','影响本地模拟获奖门槛')}${metric('NOIP 2026 一等奖',`${S.province.noip2026First??'—'} 人`,`近四年平均排名 ${S.province.noipAvgRank?'第 '+S.province.noipAvgRank+' 名':'暂无公开数据'}`)}</div><p class="muted small">${S.province.desc}</p><p class="muted small">省份竞赛实力依据 2023—2026 年 NOIP 一等奖线的年度内排名均值估算；不同年份试题难度不同，因此不直接比较原始分数。NOIP 2026 一等奖人数仅作为竞赛生态规模参考。</p>`);
+h+=section('学校合作关系',`<p class="muted small">合作关系可以带来生源、场地和竞赛交流机会。建立合作需要投入时间和经费，不能保证成功。</p>${S.schools.map((x,i)=>`<div class="row section"><div style="flex:1"><b>${x.name}</b><div class="bar"><i style="width:${x.relation}%"></i></div><span class="muted small">合作关系 ${x.relation}/100</span></div><button onclick="contactSchool(${i})">拜访洽谈 ¥800</button></div>`).join('')}`);
+h+=section('竞争机构',`<div class="tablewrap"><table><thead><tr><th>机构</th><th>学生</th><th>教练</th><th>声望</th><th>教学水平</th><th>动态</th></tr></thead><tbody>${S.rivals.map(r=>`<tr><td><b>${r.name}</b></td><td>${r.students}</td><td>${r.coaches}</td><td>${r.reputation}</td><td>${r.quality}</td><td><span class="tag">自主经营</span></td></tr>`).join('')}</tbody></table></div><p class="muted small">竞争机构会自行招生、招聘、扩张和参加竞赛；它们也可能挖走你的教练或吸引你的学生。</p>`);
+}else if(p==='reports'){
+h+=section('机构历史与经营记录',logs(100));
+h+=section('年度经营统计',`累计收入 ${money(S.income)} · 累计支出 ${money(S.expense)} · 已举办比赛 ${S.totalCompetitions} · 当前声望 ${S.reputation}/100`);
+}
+$('#main').innerHTML=h;
+}
+function togglePause(){S.paused=!S.paused;refresh()}
+function salary(id){let c=S.coaches.find(x=>x.id===id);if(!c)return;let v=Math.round(c.salary*.12/500)*500;if(S.cash<v*2){alert('现金不足，无法承担加薪成本。');return}c.salary+=v;c.sat=clamp(c.sat+8);c.stress=clamp(c.stress-5);log(`${c.name}获得加薪，月薪提高 ${money(v)}。`,'goodline');refresh()}
+function training(id){let c=S.coaches.find(x=>x.id===id);if(!c)return;if(S.cash<2500){alert('资金不足');return}S.cash-=2500;c.teach=clamp(c.teach+R(1,4));c.research=clamp(c.research+R(1,3));c.stress=clamp(c.stress+4);log(`安排${c.name}参加教学培训，教学能力有所提升。`,'goodline');refresh()}
+function assign(id){let c=S.coaches.find(x=>x.id===id);if(!c)return;let others=S.coaches.filter(x=>x.id!==id);if(!others.length){alert('至少需要两位教练才能调整分配。');return}let target=others.sort((a,b)=>a.count-b.count)[0];let moved=S.students.filter(s=>s.coach===id).slice(-Math.ceil(S.students.filter(s=>s.coach===id).length/3));if(!moved.length){alert('该教练没有可调整的学生。');return}moved.forEach(s=>s.coach=target.id);c.count=S.students.filter(s=>s.coach===c.id).length;target.count=S.students.filter(s=>s.coach===target.id).length;log(`负责人调整班级：将 ${moved.length} 名学生从${c.name}转交给${target.name}。`);refresh()}
+function fire(id){let c=S.coaches.find(x=>x.id===id);if(!c)return;if(!confirm(`确定解聘${c.name}？如果还有其他教练，其学生会自动重新分配；如果这是最后一名教练，学生将进入待安排状态，并可能因长期停课主动退学。`))return;S.students.filter(s=>s.coach===id).forEach(s=>{s.coach=null;s.unassignedWeeks=0});S.coaches=S.coaches.filter(x=>x.id!==id);let waiting=S.students.filter(s=>!s.coach);if(S.coaches.length){waiting.sort((a,b)=>a.months-b.months);waiting.forEach((st)=>{let target=S.coaches.slice().sort((a,b)=>S.students.filter(x=>x.coach===a.id).length-S.students.filter(x=>x.coach===b.id).length)[0];if(target)st.coach=target.id});log(`${c.name}被机构解聘，原负责学生已重新分配给其他教练。`,'warnline')}else{log(`${c.name}被机构解聘。机构目前没有教练，${waiting.length} 名学生暂时停课；若未及时招聘，学生会陆续主动退学。`,'badline')}refresh()}
+function setTuition(){let v=Number($('#tuition').value);if(!Number.isFinite(v)||v<0){alert('请输入有效学费');return}S.tuition=v;log(`机构将月学费调整为 ${money(v)}。`,'warnline');refresh()}
+function buy(k){let costs={rooms:30000,pcs:8000,server:15000,library:10000,office:12000},labels={rooms:'机房',pcs:'电脑',server:'评测服务器',library:'资料室',office:'教练办公室'};let cost=costs[k];if(S.cash<cost){alert('资金不足');return}if(k==='server'&&S.fac.server>=3){alert('服务器已达到本原型最高等级。');return}if((k==='library'||k==='office')&&S.fac[k]){alert('该设施已经建设。');return}S.cash-=cost;if(k==='pcs')S.fac.pcs+=5;else S.fac[k]++;log(`完成${labels[k]}建设/采购，支出 ${money(cost)}。`,'goodline');refresh()}
+function maintain(){if(S.cash<3000){alert('资金不足');return}S.cash-=3000;S.fac.server=Math.min(3,S.fac.server+0.1);log('完成机房和服务器维护，设备故障风险降低。','goodline');refresh()}
+function advertise(){if(S.cash<2000){alert('资金不足');return}S.cash-=2000;let n=R(1,4)+Math.floor(S.reputation/35);for(let i=0;i<n;i++)S.applicants.push({name:name(),level:pick(['基础','基础','提高']),base:R(10,60),interest:R(50,95),budget:Math.random()<.7});log(`投入宣传费用 ¥2,000，新增 ${n} 名报名咨询者。`,'goodline');refresh()}
+function openDay(){if(S.cash<1000){alert('资金不足');return}S.cash-=1000;let n=R(1,3);for(let i=0;i<n;i++)S.applicants.push({name:name(),level:pick(['基础','提高']),base:R(8,55),interest:R(60,95),budget:Math.random()<.65});log(`举办开放日，新增 ${n} 名潜在学生。`,'goodline');refresh()}
+function admit(i){let a=S.applicants[i];if(!a)return;if(S.students.length>=cap()){alert('招生容量不足，请先扩建机房。');return}let coach=S.coaches.slice().sort((x,y)=>S.students.filter(s=>s.coach===x.id).length-S.students.filter(s=>s.coach===y.id).length)[0];if(!coach){alert('没有教练，无法安排教学。');return}let fee=S.tuition;if(S.cash<0){alert('机构资金异常，暂时无法办理入学。');return}let s=makeStudent(a.name,a.level);s.base=a.base;s.interest=a.interest;s.coach=coach.id;S.students.push(s);S.applicants.splice(i,1);S.cash+=fee;S.income+=fee;log(`${s.name}正式入学，分配给${coach.name}，收到首期学费 ${money(fee)}。`,'goodline');refresh()}
+function reject(i){S.applicants.splice(i,1);log('一名报名咨询者未被录取。');refresh()}
+function refreshMarket(){if(S.cash<500){alert('资金不足');return}S.cash-=500;S.coachMarket=[];for(let i=0;i<3;i++)S.coachMarket.push(makeCoach());log('招聘市场更新，出现新的教练候选人。');refresh()}
+function hire(i){let c=S.coachMarket[i];if(!c)return;if(S.cash<c.salary){alert('当前现金不足以承担该教练的月薪。');return}if(S.coaches.length>=S.fac.rooms*3+1){alert('当前设施和管理规模不足以支持更多教练。');return}S.coaches.push(c);S.coachMarket.splice(i,1);log(`聘用${c.name}，月薪 ${money(c.salary)}，擅长${c.style}。`,'goodline');refresh()}
+function contactSchool(i){let x=S.schools[i];if(S.cash<800){alert('资金不足');return}S.cash-=800;let success=R(1,100)<35+S.reputation/3;if(success){x.relation=clamp(x.relation+R(8,18));S.reputation=clamp(S.reputation+1,0,100);log(`与${x.name}洽谈取得进展，合作关系提升至 ${x.relation}。`,'goodline')}else{log(`与${x.name}的合作洽谈暂时没有实质进展。`,'warnline')}refresh()}
+function runContest(title,cost){if(S.cash<cost){alert('活动经费不足');return}if(S.students.length<1){alert('没有学生可以参赛');return}S.cash-=cost;let group=S.students.filter(s=>title.includes('J')?s.level!=='竞赛':title.includes('S')||title.includes('NOIP')?s.level!=='基础':true);if(!group.length)group=S.students;let results=group.map(s=>{let knowledge=s.skills.reduce((a,b)=>a+b,0)/s.skills.length;let raw=knowledge*.48+s.thinking*.2+s.coding*.17+s.debug*.1+s.interest*.05+R(-18,18)-s.stress*.08-Math.max(0,S.province.intensity-50)*.06;let score=clamp(Math.round(raw*3),0,300);s.contests=(s.contests||0)+1;s.bestScore=Math.max(s.bestScore||0,score);return {s,score}}).sort((a,b)=>b.score-a.score);let top=results.slice(0,3).map((x,i)=>`${i+1}.${x.s.name} ${x.score}分`).join('；');let avgscore=Math.round(results.reduce((a,x)=>a+x.score,0)/results.length);let localLine=Math.round(230+((S.province.oiStrength||S.province.strength)-70)*.32+(S.province.intensity-70)*.12);let medal=results.filter(x=>x.score>=localLine).length;S.totalCompetitions++;S.reputation=clamp(S.reputation+Math.max(-2,Math.min(4,Math.round((avgscore-145)/45))),0,100);S.lastCompetition=`${title}：${results.length} 人参赛，平均 ${avgscore} 分，达到本省模拟一等奖线 ${localLine} 分的人数 ${medal}。前三：${top}。`;log(`举办${title}，${results.length} 名学生参赛，平均 ${avgscore} 分；本省模拟一等奖线 ${localLine} 分，达线 ${medal} 人。${top}`,'goodline');refresh()}
+function weekly(){
+ // NPC教练自主教学与学生成长
+ S.coaches.forEach(c=>{let group=S.students.filter(s=>s.coach===c.id);c.count=group.length;c.tenure++;let task=pick(['基础知识讲授','专项算法训练','错题复盘与知识巩固','班级模拟赛','个别辅导','竞赛专题集训']);if(c.style==='基础派'&&Math.random()<.55)task=pick(['基础知识讲授','错题复盘与知识巩固']);if(c.style==='竞赛派'&&Math.random()<.55)task=pick(['专项算法训练','班级模拟赛','竞赛专题集训']);if(c.style==='研究派'&&Math.random()<.45)task='算法专题研究与讲解';c.task=task;
+ let growth=0;group.forEach(s=>{let fit=c.teach*.35+c.algo*.25+c.eff*.15+c.responsibility*.1+s.interest*.1+(100-s.stress)*.05;let rate=Math.max(.12,(fit/100)*(.35+s.potential/150)*(s.attendance/100));let idx=R(0,7);let inc=rate*R(5,12)/10;s.skills[idx]=clamp(s.skills[idx]+inc);s.base=clamp(s.base+inc*.25);s.thinking=clamp(s.thinking+inc*.18);s.coding=clamp(s.coding+inc*.2);s.debug=clamp(s.debug+inc*.15);s.months+=.25;s.stress=clamp(s.stress+R(-2,3)+(task.includes('集训')?3:0));s.interest=clamp(s.interest+R(-2,2)+(c.comm>75?0.2:0));if(Math.random()<.12){let decay=R(0,7);s.skills[decay]=clamp(s.skills[decay]-.15);}growth+=inc});
+ c.growth=group.length?growth/group.length:0;c.stress=clamp(c.stress+R(-2,3)+(group.length>12?3:0)-(S.fac.office?2:0));c.sat=clamp(c.sat+R(-2,2)+(S.fac.office?1:0)-(c.stress>75?3:0)+(c.salary>11000?1:0));if(c.stress>85)c.sat=clamp(c.sat-2);
+ });
+ // 教练自主离职；离职后优先把学生交给仍在职的教练
+ S.coaches.slice().forEach(c=>{let quitChance=(c.sat<25?0.035:c.sat<40?0.012:0.001)+(c.stress>85?0.012:0);if(Math.random()<quitChance){S.coaches=S.coaches.filter(x=>x.id!==c.id);S.students.filter(s=>s.coach===c.id).forEach(s=>{s.coach=null;s.unassignedWeeks=0});log(`${c.name}因工作压力或待遇问题提出离职。其学生将由其他教练接手；目前无其他教练的学生进入停课观察期。`,'badline')}});
+ // 自动重新分配教练离职后留下的学生，避免有空余师资却长期无人负责
+ S.students.filter(s=>!s.coach||!S.coaches.some(c=>c.id===s.coach)).forEach(s=>{let c=S.coaches.slice().sort((a,b)=>S.students.filter(x=>x.coach===a.id).length-S.students.filter(x=>x.coach===b.id).length)[0];if(c){s.coach=c.id;s.unassignedWeeks=0;log(`${s.name}已由${c.name}接手教学。`,'goodline')}});
+ // 学生有自己的选择：教学质量、兴趣、压力、出勤、学费负担和是否有教练都会影响去留
+ S.students.slice().forEach(s=>{
+   let coach=S.coaches.find(c=>c.id===s.coach);
+   if(!coach){s.unassignedWeeks=(s.unassignedWeeks||0)+1;s.satisfaction=clamp((s.satisfaction??70)-R(5,9));s.stress=clamp(s.stress+R(2,5));}
+   else{
+     s.unassignedWeeks=0;
+     let change=(coach.teach-65)*.025+(coach.comm-65)*.018+(s.interest-60)*.012-(s.stress-45)*.018-(100-s.attendance)*.012;
+     if((coach.growth||0)>0.8)change+=0.25;
+     if(S.tuition>(s.familyBudget||2200))change-=Math.min(2,(S.tuition-s.familyBudget)/700);
+     s.satisfaction=clamp((s.satisfaction??72)+change+R(-2,2));
+   }
+   let quitChance=0;
+   if(!coach)quitChance=Math.min(.32,.055+(s.unassignedWeeks||0)*.055);
+   else if(s.satisfaction<22)quitChance=.055;
+   else if(s.satisfaction<35)quitChance=.025;
+   else if(s.satisfaction<48)quitChance=.009;
+   // 学校课业压力独立于机构教学压力：年龄越大、考试季越容易上升。
+   let examSeason=[5,6,11,12].includes(S.month);
+   s.schoolPressure=clamp((s.schoolPressure??40)+R(-2,2)+(s.age>=15?0.7:0)+(examSeason?1.5:0)-(s.schoolPressure>70?1.2:0)-0.4);
+   // 学生逐步掌握课程：长期达到掌握标准后毕业，不会无限留在机构。
+   let skillAvg=s.skills.reduce((a,b)=>a+b,0)/s.skills.length;
+   let skillMin=Math.min(...s.skills);
+   if(skillAvg>=80&&skillMin>=68)s.masteredWeeks=(s.masteredWeeks||0)+1;else s.masteredWeeks=0;
+   let graduateReason='';
+   if((s.bestScore||0)>=285&&(s.contests||0)>=3&&skillAvg>=82)graduateReason='达到机构顶尖培养阶段，毕业并进入更高层次训练（不等同于实际获得 IOI 资格）';
+   else if(s.masteredWeeks>=8)graduateReason='已掌握机构现有课程体系，完成阶段性学习并毕业';
+   if(graduateReason){
+     S.alumni=S.alumni||[];S.alumni.push({name:s.name,date:dateStr(),destination:graduateReason.includes('顶尖培养阶段')?'更高阶段培养 / 杰出校友':'毕业 / 自主进阶',reason:graduateReason});
+     S.reputation=clamp(S.reputation+(graduateReason.includes('顶尖培养阶段')?5:2));
+     log(`${s.name}离开机构：${graduateReason}。已转入校友档案。`,'goodline');
+     S.students=S.students.filter(x=>x.id!==s.id);
+     return;
+   }
+   if(s.interest<20)quitChance+=.018;
+   if(s.stress>88)quitChance+=.012;
+   if(s.attendance<35)quitChance+=.012;
+   if(s.schoolPressure>82)quitChance+=.018+(s.schoolPressure-82)*.0015;
+   if(s.schoolPressure>93)quitChance+=.035;
+   if((s.unassignedWeeks||0)>=4)quitChance=1;
+   if(Math.random()<quitChance){
+     let reason=!coach?'长期没有教练授课':s.schoolPressure>82?'学校课业、考试或升学压力过大':s.satisfaction<35?'对教学和服务不满意':s.interest<20?'学习兴趣持续下降':s.stress>88?'机构训练压力过大':s.attendance<35?'长期缺课':'家庭安排或个人原因';
+     let transfer= S.rivals.length&&Math.random()<.42;
+     let destination='退出 OI 培训';
+     if(transfer){let rival=pick(S.rivals);rival.students++;destination=`转入${rival.name}`;log(`${s.name}决定退出本机构，转去了${rival.name}。原因：${reason}。`,'warnline')}
+     else log(`${s.name}主动办理退学。原因：${reason}。`,'warnline');
+     S.alumni=S.alumni||[];S.alumni.push({name:s.name,date:dateStr(),destination,reason});
+     S.students=S.students.filter(x=>x.id!==s.id);
+   }
+ });
+ // 竞争机构独立经营：招生、流失、招聘、培训与挖角
+ S.rivals.forEach(r=>{
+   r.students=Math.max(0,r.students||0);r.coaches=Math.max(0,r.coaches||0);
+   let market=Math.max(.15,S.province.activity/100);
+   if(Math.random()<.22*market)r.students+=R(1,3);
+   if(Math.random()<.16)r.students=Math.max(0,r.students-R(1,2));
+   if(Math.random()<.10)r.reputation=clamp(r.reputation+R(-1,2));
+   if(Math.random()<.12)r.quality=clamp(r.quality+R(-1,2));
+   if(r.students>r.coaches*9&&Math.random()<.12)r.coaches++;
+   if(r.students<r.coaches*4&&r.coaches>1&&Math.random()<.08)r.coaches--;
+   // 竞争机构偶尔向本机构的低满意度教练发出邀请
+   if(S.coaches.length&&Math.random()<.012){
+     let target=S.coaches.slice().sort((a,b)=>(a.sat||0)-(b.sat||0))[0];
+     if(target&&target.sat<62){
+       target.sat=clamp(target.sat-3);
+       log(`行业动态：${r.name}向${target.name}递出合作邀请，教练开始考虑外部机会。`,'warnline');
+       if(target.sat<38&&Math.random()<.12){
+         S.coaches=S.coaches.filter(c=>c.id!==target.id);
+         S.students.filter(s=>s.coach===target.id).forEach(s=>{s.coach=null;s.unassignedWeeks=0});
+         log(`${target.name}接受了${r.name}的邀请并离职。`,'badline');
+       }
+     }
+   }
+   // 竞争机构可能吸引本机构中兴趣或满意度下降的学生
+   if(S.students.length&&Math.random()<.018){
+     let target=S.students.slice().sort((a,b)=>(a.satisfaction||70)-(b.satisfaction||70))[0];
+     if(target&&(target.satisfaction<55||target.interest<40)&&Math.random()<.35){
+       S.students=S.students.filter(s=>s.id!==target.id);
+       S.alumni=S.alumni||[];
+       S.alumni.push({name:target.name,date:dateStr(),destination:`转入${r.name}`,reason:'被其他机构吸引，主动转学'});
+       r.students++;
+       log(`${target.name}接受${r.name}的邀请，转入竞争机构。`,'warnline');
+     }
+   }
+ });
+ // market replenishment
+ if(Math.random()<.22&&S.coachMarket.length<4)S.coachMarket.push(makeCoach());
+ if(Math.random()<(.10+S.province.activity/500)&&S.applicants.length<5&&S.students.length<cap()){S.applicants.push({name:name(),level:pick(['基础','基础','提高']),base:R(8,55),interest:R(50,95),budget:Math.random()<.7})}
+ // external events
+ if(Math.random()<.09)event();
+}
+function event(){let events=[
+()=>{let c=pick(S.coaches);if(!c)return;let cost=3000;if(S.cash>=cost){S.cash-=cost;c.sat=clamp(c.sat+8);c.stress=clamp(c.stress-8);log(`突发事件：${c.name}近期工作压力较大。你安排了团队团建，支出 ${money(cost)}，满意度改善。`,'goodline')}else log(`突发事件：${c.name}工作压力较大，但机构暂时无力安排团建。`,'warnline')},
+()=>{let s=pick(S.students);if(!s)return;s.interest=clamp(s.interest+8);log(`好消息：${s.name}最近在训练中取得突破，学习兴趣明显提升。`,'goodline')},
+()=>{let cost=R(1200,3500);S.cash-=cost;log(`设备故障：机房设备出现问题，紧急维修支出 ${money(cost)}。`, 'badline')},
+()=>{S.reputation=clamp(S.reputation+2);log('学校老师主动推荐了机构的教学服务，机构口碑有所提升。','goodline')},
+()=>{let c=pick(S.coaches);if(!c)return;c.research=clamp(c.research+2);log(`${c.name}完成了一份算法专题教案，研究能力有所提升。`,'goodline')},
+()=>{let r=pick(S.rivals);if(!r)return;r.students+=R(2,5);log(`竞争动态：${r.name}近期开展招生宣传，学生人数有所增加。`,'warnline')}
+];pick(events)()}
+function monthly(){
+ let baseIncome=income(),support=Math.round(S.province.resources*8+(S.province.activity>75?S.province.activity*5:0)),inc=baseIncome+support,out=expenses()+Math.round(baseIncome*.04);S.cash+=inc-out;S.income+=inc;S.expense+=out;S.totalMonths=(S.totalMonths||0)+1;S.peakStudents=Math.max(S.peakStudents||0,S.students.length);
+ if(S.cash<0){S.consecutiveLossMonths=(S.consecutiveLossMonths||0)+1;S.coaches.forEach(c=>{c.sat=clamp(c.sat-8);c.stress=clamp(c.stress+8)});S.reputation=clamp(S.reputation-2);log(`月度结算：收入 ${money(inc)}（含地区合作/资源支持 ${money(support)}），支出 ${money(out)}，现金余额 ${money(S.cash)}。连续亏损 ${S.consecutiveLossMonths} 个月。`,'badline')}
+ else {S.consecutiveLossMonths=0;log(`月度结算：收入 ${money(inc)}（含地区合作/资源支持 ${money(support)}），支出 ${money(out)}，月末现金 ${money(S.cash)}。`,'goodline')}
+ S.coaches.forEach(c=>{let score=c.growth*8+c.sat*.25+c.responsibility*.12+c.contest*.08;if(score>35)c.sat=clamp(c.sat+1);if(c.stress>75)c.sat=clamp(c.sat-2);c.lastReview=score>40?'表现良好':score>25?'基本合格':'需要关注'});
+ S.students.forEach(s=>{s.stress=clamp(s.stress-2);if(s.interest<35)s.interest=clamp(s.interest-1);if(!Number.isFinite(s.satisfaction))s.satisfaction=72;if(!Number.isFinite(s.familyBudget))s.familyBudget=2200;if(!Number.isFinite(s.unassignedWeeks))s.unassignedWeeks=0});
+ if(S.students.length>0&&S.students.length<cap()&&Math.random()<.45)S.reputation=clamp(S.reputation+1);
+ S.lastMonth=`${dateStr()}：收入 ${money(inc)}，支出 ${money(out)}，净结余 ${money(inc-out)}。`;
+}
+function retireNow(){if(S.gameOver)return;if(confirm('确定提前结束本局并进行最终结算吗？之后不能继续推进时间。'))endGame('负责人主动退休，提前结束经营并进行结算。','retired')}
+function endGame(reason,type){S.gameOver=true;S.paused=true;S.endReason=reason;S.endType=type;S.page='settlement';log(`本局经营结束：${reason}`,'badline');refresh()}
+function advance(n){
+ if(S.paused||S.gameOver){alert(S.gameOver?'本局已经结束，请查看结算页面或重新开始。':'当前已暂停，请先继续。');return}
+ for(let i=0;i<n;i++){
+   weekly();
+   S.week++;
+   if(S.week>48){S.week=1;S.year++}
+   S.month=Math.floor((S.week-1)/4)+1;
+   if(S.week%4===1&&S.week!==1){
+     monthly();
+     if(S.cash<=-50000){endGame(`现金余额达到 ${money(S.cash)}，资不抵债，无法继续支付机构运营费用。`,'bankrupt');return}
+     if(S.consecutiveLossMonths>=3){endGame('机构连续三个月经营现金流为负，正式进入破产清算。','bankrupt');return}
+     if(S.totalMonths>=36){endGame('机构完成了严格的 36 个月经营周期，进入最终结算。','success');return}
+   }
+   S.peakStudents=Math.max(S.peakStudents||0,S.students.length);
+ }
+ refresh()
+}
+function newGame(){if(confirm('确定重新开始？当前未保存进度将丢失。')){S={started:false};refresh()}}
+function saveGame(){try{localStorage.setItem('oiDirectorSave',JSON.stringify(S));alert('保存成功！')}catch(e){alert('保存失败：浏览器可能禁用了本地存储。')}}
+function loadGame(){try{let x=localStorage.getItem('oiDirectorSave');if(!x){alert('没有找到本地存档。');return}S=JSON.parse(x);if(!S.started&&S.province)S.started=true;let savedProvinceName=S.province?.name||'河南';S.province=provinces.find(p=>p.name===savedProvinceName)||provinces.find(p=>p.name==='河南');S.started=true;S.totalMonths=S.totalMonths||0;S.consecutiveLossMonths=S.consecutiveLossMonths||0;S.peakStudents=S.peakStudents||S.students.length;S.alumni=S.alumni||[];S.rivals=S.rivals||[];S.rivals.forEach(r=>{r.students=Number.isFinite(r.students)?r.students:0;r.coaches=Number.isFinite(r.coaches)?r.coaches:1;r.reputation=Number.isFinite(r.reputation)?r.reputation:30;r.quality=Number.isFinite(r.quality)?r.quality:50});S.students.forEach(st=>{if(!Number.isFinite(st.schoolPressure))st.schoolPressure=R(25,55);if(!Number.isFinite(st.masteredWeeks))st.masteredWeeks=0;if(!Number.isFinite(st.contests))st.contests=0;if(!Number.isFinite(st.bestScore))st.bestScore=0;if(!Number.isFinite(st.satisfaction))st.satisfaction=72;if(!Number.isFinite(st.familyBudget))st.familyBudget=2200;if(!Number.isFinite(st.unassignedWeeks))st.unassignedWeeks=0});S.gameOver=!!S.gameOver;refresh();alert('读取成功！')}catch(e){alert('存档读取失败。')}}
+$('#nav').addEventListener('click',e=>{let b=e.target.closest('[data-p]');if(b)go(b.dataset.p)});
+S={started:false};render();
+</script></body></html>
